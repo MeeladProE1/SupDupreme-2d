@@ -18,6 +18,7 @@
             user-select: none;
             width: 100vw;
             height: 100vh;
+            touch-action: none; /* Disable browser handling of gestures */
         }
 
         #game-container {
@@ -336,6 +337,82 @@
             margin-bottom: 10px;
         }
 
+        /* === MOBILE CONTROLS === */
+        #mobile-controls {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            display: none; /* Visible via JS */
+            z-index: 100;
+        }
+
+        .joystick-zone {
+            position: absolute;
+            bottom: 5vmin;
+            left: 5vmin;
+            width: 25vmin;
+            height: 25vmin;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            pointer-events: auto;
+        }
+
+        .joystick-knob {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 10vmin;
+            height: 10vmin;
+            background: rgba(0, 204, 255, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .action-buttons {
+            position: absolute;
+            bottom: 5vmin;
+            right: 5vmin;
+            display: flex;
+            gap: 2vmin;
+            pointer-events: auto;
+            align-items: flex-end;
+        }
+
+        .mob-btn {
+            width: 12vmin;
+            height: 12vmin;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 5vmin;
+            color: white;
+            user-select: none;
+            touch-action: none;
+        }
+        
+        .mob-btn:active { background: rgba(255, 255, 255, 0.4); transform: scale(0.95); }
+        .mob-btn.large { width: 16vmin; height: 16vmin; background: rgba(255, 50, 50, 0.3); border-color: rgba(255, 50, 50, 0.6); }
+
+        .pause-btn-mob {
+            position: absolute;
+            top: 2vmin;
+            right: 2vmin;
+            width: 8vmin;
+            height: 8vmin;
+            background: rgba(255,255,255,0.2);
+            border-radius: 1vmin;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3vmin;
+            pointer-events: auto;
+            border: 1px solid white;
+        }
+
         @media (max-aspect-ratio: 1/1) {
             .settings-row { flex-direction: column; gap: 1vmin; }
             select { width: 60vw; }
@@ -352,52 +429,38 @@
 <div id="game-container">
     <canvas id="gameCanvas"></canvas>
 
+    <!-- Mobile Controls Overlay -->
+    <div id="mobile-controls">
+        <div class="pause-btn-mob" id="mob-pause">||</div>
+        <div class="joystick-zone" id="joystick">
+            <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+        <div class="action-buttons">
+            <div class="mob-btn" id="mob-swap">🔄</div>
+            <div class="mob-btn" id="mob-shield">🛡️</div>
+            <div class="mob-btn large" id="mob-attack">⚔️</div>
+        </div>
+    </div>
+
     <div class="ui-layer">
         <div class="hud" id="hud" style="display: none;">
             <div id="bomb-timer-display" class="bomb-timer">25.0</div>
-            
+            <!-- Player Stats HUD (Hidden for large teams) -->
             <div class="player-stats" id="p1-stats">
-                <div class="health-bar-container">
-                    <span class="player-name">P1 (WASD)</span>
-                    <div id="p1-health" class="health-fill"></div>
-                </div>
-                <div class="sub-bars">
-                    <div class="bar-container"><div id="p1-fuel" class="fuel-fill"></div></div>
-                    <div class="bar-container"><div id="p1-shield" class="shield-fill"></div></div>
-                </div>
+                <div class="health-bar-container"><span class="player-name">P1</span><div id="p1-health" class="health-fill"></div></div>
+                <div class="sub-bars"><div class="bar-container"><div id="p1-fuel" class="fuel-fill"></div></div><div class="bar-container"><div id="p1-shield" class="shield-fill"></div></div></div>
             </div>
-
             <div class="player-stats" id="p2-stats">
-                <div class="health-bar-container">
-                    <span class="player-name" id="p2-name-label">P2 (Keypad)</span>
-                    <div id="p2-health" class="health-fill"></div>
-                </div>
-                <div class="sub-bars">
-                    <div class="bar-container"><div id="p2-fuel" class="fuel-fill"></div></div>
-                    <div class="bar-container"><div id="p2-shield" class="shield-fill"></div></div>
-                </div>
+                <div class="health-bar-container"><span class="player-name" id="p2-name-label">P2</span><div id="p2-health" class="health-fill"></div></div>
+                <div class="sub-bars"><div class="bar-container"><div id="p2-fuel" class="fuel-fill"></div></div><div class="bar-container"><div id="p2-shield" class="shield-fill"></div></div></div>
             </div>
-
             <div class="player-stats" id="p3-stats">
-                <div class="health-bar-container">
-                    <span class="player-name">P3 (CPU)</span>
-                    <div id="p3-health" class="health-fill"></div>
-                </div>
-                <div class="sub-bars">
-                    <div class="bar-container"><div id="p3-fuel" class="fuel-fill"></div></div>
-                    <div class="bar-container"><div id="p3-shield" class="shield-fill"></div></div>
-                </div>
+                <div class="health-bar-container"><span class="player-name">P3</span><div id="p3-health" class="health-fill"></div></div>
+                <div class="sub-bars"><div class="bar-container"><div id="p3-fuel" class="fuel-fill"></div></div><div class="bar-container"><div id="p3-shield" class="shield-fill"></div></div></div>
             </div>
-
             <div class="player-stats" id="p4-stats">
-                <div class="health-bar-container">
-                    <span class="player-name">P4 (CPU)</span>
-                    <div id="p4-health" class="health-fill"></div>
-                </div>
-                <div class="sub-bars">
-                    <div class="bar-container"><div id="p4-fuel" class="fuel-fill"></div></div>
-                    <div class="bar-container"><div id="p4-shield" class="shield-fill"></div></div>
-                </div>
+                <div class="health-bar-container"><span class="player-name">P4</span><div id="p4-health" class="health-fill"></div></div>
+                <div class="sub-bars"><div class="bar-container"><div id="p4-fuel" class="fuel-fill"></div></div><div class="bar-container"><div id="p4-shield" class="shield-fill"></div></div></div>
             </div>
         </div>
     </div>
@@ -542,7 +605,7 @@ let mapTimer = 25;
 let projectiles = [];
 let gameMode = 'MULTIPLAYER'; 
 let autoRematchTimeout = null; 
-let customMapData = []; // Store loaded custom map
+let customMapData = []; 
 
 // Camera System
 const camera = { x: 0, y: 0, zoom: 1, targetZoom: 1 };
@@ -559,6 +622,103 @@ const RECHARGE_RATE = 1;
 // Inputs
 const keys = {};
 
+// Mobile Control Logic
+const joystick = document.getElementById('joystick');
+const knob = document.getElementById('joystick-knob');
+let joystickActive = false;
+let joystickCenter = { x: 0, y: 0 };
+let joystickTouchId = null;
+
+// Initialize Mobile Controls
+function initMobileControls() {
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    if (isTouch) {
+        document.getElementById('mobile-controls').style.display = 'block';
+    }
+
+    // Joystick
+    joystick.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const touch = e.changedTouches[0];
+        joystickTouchId = touch.identifier;
+        joystickActive = true;
+        const rect = joystick.getBoundingClientRect();
+        joystickCenter = { x: rect.left + rect.width/2, y: rect.top + rect.height/2 };
+        updateJoystick(touch.clientX, touch.clientY);
+    });
+
+    joystick.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (!joystickActive) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+            if (e.changedTouches[i].identifier === joystickTouchId) {
+                updateJoystick(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+                break;
+            }
+        }
+    });
+
+    const endJoystick = (e) => {
+        e.preventDefault();
+        joystickActive = false;
+        joystickTouchId = null;
+        knob.style.transform = `translate(-50%, -50%)`;
+        keys['KeyW'] = false; keys['KeyA'] = false; keys['KeyS'] = false; keys['KeyD'] = false;
+    };
+    joystick.addEventListener('touchend', endJoystick);
+    joystick.addEventListener('touchcancel', endJoystick);
+
+    // Buttons
+    setupTouchButton('mob-attack', 'Space');
+    setupTouchButton('mob-shield', 'KeyQ');
+    
+    // Swap is a trigger, not held
+    const swapBtn = document.getElementById('mob-swap');
+    swapBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if(gameState === 'PLAYING' && players[0] && !players[0].isCPU) {
+            players[0].cycleWeapon();
+        }
+    });
+
+    // Pause Button
+    const pauseBtn = document.getElementById('mob-pause');
+    pauseBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if(gameState === 'PLAYING') togglePause();
+        else if(gameState === 'PAUSED') togglePause(); // or quit, logic handled in togglePause
+    });
+}
+
+function setupTouchButton(id, keyName) {
+    const btn = document.getElementById(id);
+    btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[keyName] = true; });
+    btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyName] = false; });
+}
+
+function updateJoystick(x, y) {
+    const dx = x - joystickCenter.x;
+    const dy = y - joystickCenter.y;
+    const distance = Math.min(Math.sqrt(dx*dx + dy*dy), 50); // Cap distance logic relative to vmin later
+    const angle = Math.atan2(dy, dx);
+    
+    // Visual update
+    const moveX = Math.cos(angle) * distance;
+    const moveY = Math.sin(angle) * distance;
+    knob.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px))`;
+
+    // Map to keys
+    // Deadzone check
+    if (distance > 10) {
+        keys['KeyD'] = Math.cos(angle) > 0.5;
+        keys['KeyA'] = Math.cos(angle) < -0.5;
+        keys['KeyS'] = Math.sin(angle) > 0.5;
+        keys['KeyW'] = Math.sin(angle) < -0.5;
+    } else {
+        keys['KeyW'] = false; keys['KeyA'] = false; keys['KeyS'] = false; keys['KeyD'] = false;
+    }
+}
+
 let players = [];
 let particles = [];
 let mapObstacles = [];
@@ -573,7 +733,6 @@ window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
     keys[e.key] = true; 
 
-    // Handle Game Over shortcuts explicitly
     if (gameState === 'GAMEOVER') {
         if (e.code === 'KeyR') startGame();
         if (e.code === 'KeyM') returnToMenu();
@@ -587,7 +746,6 @@ window.addEventListener('keydown', (e) => {
 
     if (gameState === 'PLAYING') {
         if (players.length > 0 && !players[0].isCPU && e.code === 'KeyF') players[0].cycleWeapon();
-        // Check for player 2 existence
         let p2 = players.find(p => p.id === 2);
         if (p2 && !p2.isCPU) {
             if (e.key === '+' || e.code === 'NumpadAdd') p2.cycleWeapon();
@@ -635,6 +793,9 @@ function updateMenuVisibility() {
 
     controlsDiv.style.opacity = '1';
     customConfig.classList.add('hidden');
+    
+    // Hide mobile controls in menu (they only show in game)
+    document.getElementById('mobile-controls').style.display = 'none';
 
     if (mode === 'SINGLEPLAYER') {
         p2Group.style.display = 'none';
@@ -697,7 +858,7 @@ function openMapEditor() {
     document.getElementById('editor-screen').classList.remove('hidden');
     editorCanvas = document.getElementById('editor-canvas');
     editorCtx = editorCanvas.getContext('2d');
-    editorRects = []; // Reset or load existing? Let's reset for simplicity
+    editorRects = []; 
     drawEditor();
     
     editorCanvas.addEventListener('mousedown', startRect);
@@ -733,7 +894,6 @@ function endRect(e) {
     const rect = editorCanvas.getBoundingClientRect();
     const currX = e.clientX - rect.left;
     const currY = e.clientY - rect.top;
-    // Normalize rect
     let x = Math.min(startX, currX);
     let y = Math.min(startY, currY);
     let w = Math.abs(currX - startX);
@@ -755,8 +915,6 @@ function clearEditor() {
 }
 
 function saveCustomMap() {
-    // Scale editor coords (800x500) to typical game world coords if needed, or just use raw
-    // Just saving raw array to localstorage
     if (editorRects.length > 0) {
         localStorage.setItem('supdup_custom_map', JSON.stringify(editorRects));
         alert('Map Saved!');
@@ -837,9 +995,8 @@ class Projectile {
             players.forEach(p => {
                 let dx = this.x - p.pos.x; let dy = this.y - p.pos.y;
                 let distSq = dx*dx + dy*dy;
-                // Increased range and pull strength
-                if (distSq < 90000 && distSq > 100) { // 300px radius
-                    let dist = Math.sqrt(distSq); let force = 1.2 * (1 - dist / 300); // Stronger pull
+                if (distSq < 90000 && distSq > 100) { 
+                    let dist = Math.sqrt(distSq); let force = 1.2 * (1 - dist / 300); 
                     p.vel.x += dx / dist * force; p.vel.y += dy / dist * force;
                 }
             });
@@ -1322,7 +1479,6 @@ function selectMap(index) {
     document.querySelectorAll('.map-card').forEach((el, i) => {
         el.classList.remove('selected');
     });
-    // Manually handle index/element matching because index 99 breaks simple indexing
     if(index === 99) document.getElementById('custom-map-card').classList.add('selected');
     else document.querySelectorAll('.map-card')[index].classList.add('selected');
 }
@@ -1334,8 +1490,6 @@ function initMap(scaleMultiplier = 1) {
 
     if(currentMapIndex === 99) {
         if(customMapData.length > 0) {
-            // Scale custom map to screen
-            // Assuming custom map was drawn on 800x500 canvas
             const scaleX = w / 800;
             const scaleY = h / 500;
             customMapData.forEach(r => {
@@ -1395,6 +1549,11 @@ function startGame() {
     document.getElementById('hud').style.display = 'block';
     document.getElementById('p3-stats').style.display = 'none';
     document.getElementById('p4-stats').style.display = 'none';
+    
+    // Show mobile controls if touch
+    if('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+        document.getElementById('mobile-controls').style.display = 'block';
+    }
 
     gameState = 'PLAYING';
     projectiles = [];
@@ -1534,6 +1693,9 @@ function endGame(winnerText) {
     else if (winnerText.includes("P3") || winnerText.includes("CPU 3")) document.getElementById('winner-display').style.color = '#33ff33';
     else if (winnerText.includes("P4") || winnerText.includes("CPU 4")) document.getElementById('winner-display').style.color = '#aa33ff';
 
+    // Hide mobile controls on game over
+    document.getElementById('mobile-controls').style.display = 'none';
+
     const mode = document.getElementById('game-mode-select').value;
     if (mode.startsWith('CPU_')) autoRematchTimeout = setTimeout(startGame, 1500); 
 }
@@ -1543,6 +1705,7 @@ function returnToMenu() {
     document.getElementById('game-over-screen').classList.add('hidden');
     document.getElementById('pause-screen').classList.add('hidden');
     document.getElementById('main-menu').classList.remove('hidden');
+    document.getElementById('mobile-controls').style.display = 'none';
     updateMenuVisibility(); 
     gameState = 'MENU';
 }
@@ -1615,6 +1778,9 @@ function gameLoop() {
 
     animationFrameId = requestAnimationFrame(gameLoop);
 }
+
+// Init mobile controls
+initMobileControls();
 
 window.onload = function() {
     resizeCanvas();
